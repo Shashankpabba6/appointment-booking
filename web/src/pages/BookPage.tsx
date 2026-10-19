@@ -119,7 +119,7 @@ function DetailsForm({ hold, provider, serviceName, onBack, onDone }: {
           <label>Full name<input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} autoComplete="name" /></label>
           <div className="row">
             <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label>
-            <label>Phone<input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required pattern="\+?[0-9 ()\-]{8,20}" placeholder="+91 98765 43210" autoComplete="tel" /></label>
+            <label>Phone<input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required pattern="\+?[0-9 \(\)\-]{8,20}" placeholder="+91 98765 43210" autoComplete="tel" /></label>
           </div>
           <label>Anything the doctor should know? <span className="muted">(optional)</span><textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} rows={3} /></label>
           {error && <p className="error">{error}</p>}
