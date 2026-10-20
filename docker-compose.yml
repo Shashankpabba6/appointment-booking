@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: booking, POSTGRES_PASSWORD: booking, POSTGRES_DB: booking }
+    volumes: [booking-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://booking:booking@db:5432/booking
+      ADMIN_KEY: ${ADMIN_KEY:-dev-admin-key}
+      SEED_DEMO: "true"
+    depends_on: { db: { condition: service_healthy } }
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    ports: ["8080:80"]
+    depends_on: { api: { condition: service_healthy } }
+
+  # runs the API test-suite against a throwaway database in the same postgres
+  tests:
+    build: ./api
+    entrypoint: ["sh", "-c", "python tests/create_test_db.py && python -m pytest -q -p no:cacheprovider"]
+    environment:
+      TEST_DATABASE_URL: postgresql://booking:booking@db:5432/booking_test
+    depends_on: { db: { condition: service_healthy } }
+    profiles: ["tools"]
+
+volumes:
+  booking-db:
